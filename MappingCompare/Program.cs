@@ -1,8 +1,8 @@
 ﻿using BenchmarkDotNet.Running;
 using MappingCompare.Benchmarks;
 using MappingCompare.Models;
+using MappingCompare.Helpers;
 using Mapster;
-using Facet;
 
 namespace MappingCompare;
 
@@ -45,7 +45,7 @@ class Program
         var autoMapperConfigExpression = new AutoMapper.MapperConfigurationExpression();
         autoMapperConfigExpression.CreateMap<Person, PersonDto>()
             .ForMember(dest => dest.FullName, opt => opt.MapFrom(src => $"{src.FirstName} {src.LastName}"))
-            .ForMember(dest => dest.Age, opt => opt.MapFrom(src => DateTime.Now.Year - src.BirthDate.Year));
+            .ForMember(dest => dest.Age, opt => opt.MapFrom(src => DateTimeExtensions.CalculateAge(src.BirthDate)));
         autoMapperConfigExpression.CreateMap<Address, AddressDto>();
         
         var autoMapperConfig = new AutoMapper.MapperConfiguration(autoMapperConfigExpression);
@@ -57,7 +57,7 @@ class Program
         Console.WriteLine("--- Mapster ---");
         Mapster.TypeAdapterConfig<Person, PersonDto>.NewConfig()
             .Map(dest => dest.FullName, src => $"{src.FirstName} {src.LastName}")
-            .Map(dest => dest.Age, src => DateTime.Now.Year - src.BirthDate.Year);
+            .Map(dest => dest.Age, src => DateTimeExtensions.CalculateAge(src.BirthDate));
         var mapsterDto = person.Adapt<PersonDto>();
         PrintPersonDto(mapsterDto);
 

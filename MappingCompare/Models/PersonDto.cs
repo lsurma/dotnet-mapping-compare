@@ -1,3 +1,5 @@
+using MappingCompare.Helpers;
+
 namespace MappingCompare.Models;
 
 public class PersonDto
@@ -16,7 +18,7 @@ public class PersonDto
     {
         Id = person.Id;
         FullName = $"{person.FirstName} {person.LastName}";
-        Age = DateTime.Now.Year - person.BirthDate.Year;
+        Age = DateTimeExtensions.CalculateAge(person.BirthDate);
         Email = person.Email;
         Address = new AddressDto(person.Address);
         PhoneNumbers = new List<string>(person.PhoneNumbers);

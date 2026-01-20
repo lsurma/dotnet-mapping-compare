@@ -1,8 +1,8 @@
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Order;
 using MappingCompare.Models;
+using MappingCompare.Helpers;
 using Mapster;
-using Facet;
 
 namespace MappingCompare.Benchmarks;
 
@@ -40,7 +40,7 @@ public class MappingBenchmarks
         var configExpression = new AutoMapper.MapperConfigurationExpression();
         configExpression.CreateMap<Person, PersonDto>()
             .ForMember(dest => dest.FullName, opt => opt.MapFrom(src => $"{src.FirstName} {src.LastName}"))
-            .ForMember(dest => dest.Age, opt => opt.MapFrom(src => DateTime.Now.Year - src.BirthDate.Year));
+            .ForMember(dest => dest.Age, opt => opt.MapFrom(src => DateTimeExtensions.CalculateAge(src.BirthDate)));
         configExpression.CreateMap<Address, AddressDto>();
         
         var config = new AutoMapper.MapperConfiguration(configExpression);
@@ -49,9 +49,9 @@ public class MappingBenchmarks
         // Configure Mapster
         Mapster.TypeAdapterConfig<Person, PersonDto>.NewConfig()
             .Map(dest => dest.FullName, src => $"{src.FirstName} {src.LastName}")
-            .Map(dest => dest.Age, src => DateTime.Now.Year - src.BirthDate.Year);
+            .Map(dest => dest.Age, src => DateTimeExtensions.CalculateAge(src.BirthDate));
         
-        // Facet uses attributes, no configuration needed
+        // Facet uses constructor-based mapping in this demo
     }
 
     [Benchmark]

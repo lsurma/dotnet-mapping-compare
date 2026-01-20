@@ -1,0 +1,1 @@
+# dotnet-mapping-compare
